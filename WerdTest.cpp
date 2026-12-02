@@ -127,3 +127,78 @@ TEST_F(WerdTest, EmptySecretMatchesEmptyGuess)
 	EXPECT_TRUE(game.guess(""));
 	EXPECT_FALSE(game.guess("a"));
 }
+
+// guess counting
+
+TEST_F(WerdTest, CorrectGuessIncrementsCount)
+{
+	Werd game("Secret");
+	game.guess("Secret");
+	EXPECT_EQ(1u, game.guesses());
+}
+
+TEST_F(WerdTest, WrongGuessSameLengthIncrementsCount)
+{
+	Werd game("Secret");
+	game.guess("Sekret");
+	EXPECT_EQ(1u, game.guesses());
+}
+
+TEST_F(WerdTest, ShorterGuessDoesNotIncrementCount)
+{
+	Werd game("Secret");
+	game.guess("Secre");
+	EXPECT_EQ(0u, game.guesses());
+}
+
+TEST_F(WerdTest, LongerGuessDoesNotIncrementCount)
+{
+	Werd game("Secret");
+	game.guess("Secrets");
+	EXPECT_EQ(0u, game.guesses());
+}
+
+TEST_F(WerdTest, MultipleGuessesAreCounted)
+{
+	Werd game("Secret");
+	game.guess("aaaaaa");
+	game.guess("bbbbbb");
+	game.guess("cccccc");
+	EXPECT_EQ(3u, game.guesses());
+}
+
+// guess limit (length of the secret)
+
+TEST_F(WerdTest, CountReachesLimit)
+{
+	Werd game("ab");
+	game.guess("xx");
+	game.guess("yy");
+	EXPECT_EQ(2u, game.guesses());
+}
+
+TEST_F(WerdTest, CountDoesNotPassLimit)
+{
+	Werd game("ab");
+	game.guess("xx");
+	game.guess("yy");
+	game.guess("zz");
+	EXPECT_EQ(2u, game.guesses());
+}
+
+TEST_F(WerdTest, CorrectGuessAfterLimitReturnsTrue)
+{
+	Werd game("ab");
+	game.guess("xx");
+	game.guess("yy");
+	EXPECT_TRUE(game.guess("ab"));
+}
+
+TEST_F(WerdTest, WrongLengthGuessDoesNotUseUpLimit)
+{
+	Werd game("ab");
+	game.guess("xx");
+	game.guess("nope");
+	game.guess("yy");
+	EXPECT_EQ(2u, game.guesses());
+}
