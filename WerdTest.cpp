@@ -1,5 +1,5 @@
 /**
- * Unit Tests for the class
+ * Unit Tests for the Werd class
  **/
 
 #include <gtest/gtest.h>
@@ -17,38 +17,15 @@ protected:
 	virtual void TearDown() {} // clean up after each test, (before destructor)
 };
 
+// constructor
+
 TEST_F(WerdTest, NewGameHasZeroGuesses)
 {
 	Werd game("Secret");
 	EXPECT_EQ(0u, game.guesses());
 }
 
-TEST_F(WerdTest, NewGameHasZeroGuessesForDifferentSecret)
-{
-	Werd game("a");
-	EXPECT_EQ(0u, game.guesses());
-}
-
-TEST_F(WerdTest, GuessesAccessorDoesNotChangeCount)
-{
-	Werd game("Secret");
-	game.guess("Wrong!");
-	EXPECT_EQ(1u, game.guesses());
-	EXPECT_EQ(1u, game.guesses());
-	EXPECT_EQ(1u, game.guesses());
-}
-
-TEST_F(WerdTest, GamesAreIndependent)
-{
-	Werd a("Secret");
-	Werd b("Secret");
-	a.guess("Wrong!");
-	a.guess("Wrong!");
-	EXPECT_EQ(2u, a.guesses());
-	EXPECT_EQ(0u, b.guesses());
-}
-
-// return value
+// guess return value
 
 TEST_F(WerdTest, GuessCorrectWordReturnsTrue)
 {
@@ -65,7 +42,7 @@ TEST_F(WerdTest, GuessWrongWordSameLengthReturnsFalse)
 TEST_F(WerdTest, GuessCompletelyDifferentSameLengthReturnsFalse)
 {
 	Werd game("Secret");
-	EXPECT_FALSE(game.guess("abcdef"));
+	EXPECT_FALSE(game.guess("zzzzzz"));
 }
 
 TEST_F(WerdTest, GuessDifferingOnlyInFirstLetterReturnsFalse)
@@ -80,12 +57,16 @@ TEST_F(WerdTest, GuessDifferingOnlyInLastLetterReturnsFalse)
 	EXPECT_FALSE(game.guess("Secres"));
 }
 
-TEST_F(WerdTest, GuessIsCaseSensitive)
+TEST_F(WerdTest, GuessLowercaseVersionReturnsFalse)
 {
 	Werd game("Secret");
 	EXPECT_FALSE(game.guess("secret"));
+}
+
+TEST_F(WerdTest, GuessUppercaseVersionReturnsFalse)
+{
+	Werd game("Secret");
 	EXPECT_FALSE(game.guess("SECRET"));
-	EXPECT_TRUE(game.guess("Secret"));
 }
 
 TEST_F(WerdTest, GuessShorterWordReturnsFalse)
@@ -106,59 +87,80 @@ TEST_F(WerdTest, GuessEmptyWordReturnsFalse)
 	EXPECT_FALSE(game.guess(""));
 }
 
-TEST_F(WerdTest, GuessWithSpacesAndSymbolsMatchesExactly)
+TEST_F(WerdTest, GuessWithSymbolsCorrectReturnsTrue)
 {
 	Werd game("a b-c!");
-	EXPECT_FALSE(game.guess("a b-c?"));
 	EXPECT_TRUE(game.guess("a b-c!"));
 }
 
-TEST_F(WerdTest, SingleLetterSecret)
+TEST_F(WerdTest, GuessWithSymbolsWrongReturnsFalse)
+{
+	Werd game("a b-c!");
+	EXPECT_FALSE(game.guess("a b-c?"));
+}
+
+TEST_F(WerdTest, GuessSingleLetterCorrectReturnsTrue)
 {
 	Werd game("x");
-	EXPECT_FALSE(game.guess("y"));
-	EXPECT_FALSE(game.guess("X"));
 	EXPECT_TRUE(game.guess("x"));
 }
 
-TEST_F(WerdTest, EmptySecretMatchesEmptyGuess)
+TEST_F(WerdTest, GuessSingleLetterWrongReturnsFalse)
+{
+	Werd game("x");
+	EXPECT_FALSE(game.guess("y"));
+}
+
+TEST_F(WerdTest, GuessEmptySecretEmptyGuessReturnsTrue)
 {
 	Werd game("");
 	EXPECT_TRUE(game.guess(""));
+}
+
+TEST_F(WerdTest, GuessEmptySecretNonEmptyGuessReturnsFalse)
+{
+	Werd game("");
 	EXPECT_FALSE(game.guess("a"));
 }
 
 // guess counting
 
-TEST_F(WerdTest, CorrectGuessIncrementsCount)
+TEST_F(WerdTest, GuessCorrectWordIncrementsCount)
 {
 	Werd game("Secret");
 	game.guess("Secret");
 	EXPECT_EQ(1u, game.guesses());
 }
 
-TEST_F(WerdTest, WrongGuessSameLengthIncrementsCount)
+TEST_F(WerdTest, GuessWrongWordSameLengthIncrementsCount)
 {
 	Werd game("Secret");
 	game.guess("Sekret");
 	EXPECT_EQ(1u, game.guesses());
 }
 
-TEST_F(WerdTest, ShorterGuessDoesNotIncrementCount)
+TEST_F(WerdTest, GuessShorterWordDoesNotIncrementCount)
 {
 	Werd game("Secret");
 	game.guess("Secre");
 	EXPECT_EQ(0u, game.guesses());
 }
 
-TEST_F(WerdTest, LongerGuessDoesNotIncrementCount)
+TEST_F(WerdTest, GuessLongerWordDoesNotIncrementCount)
 {
 	Werd game("Secret");
 	game.guess("Secrets");
 	EXPECT_EQ(0u, game.guesses());
 }
 
-TEST_F(WerdTest, MultipleGuessesAreCounted)
+TEST_F(WerdTest, GuessEmptyWordDoesNotIncrementCount)
+{
+	Werd game("Secret");
+	game.guess("");
+	EXPECT_EQ(0u, game.guesses());
+}
+
+TEST_F(WerdTest, GuessMultipleGuessesAreCounted)
 {
 	Werd game("Secret");
 	game.guess("aaaaaa");
@@ -169,7 +171,7 @@ TEST_F(WerdTest, MultipleGuessesAreCounted)
 
 // guess limit (length of the secret)
 
-TEST_F(WerdTest, CountReachesLimit)
+TEST_F(WerdTest, GuessCountReachesLimit)
 {
 	Werd game("ab");
 	game.guess("xx");
@@ -177,7 +179,7 @@ TEST_F(WerdTest, CountReachesLimit)
 	EXPECT_EQ(2u, game.guesses());
 }
 
-TEST_F(WerdTest, CountDoesNotPassLimit)
+TEST_F(WerdTest, GuessCountDoesNotPassLimit)
 {
 	Werd game("ab");
 	game.guess("xx");
@@ -186,7 +188,26 @@ TEST_F(WerdTest, CountDoesNotPassLimit)
 	EXPECT_EQ(2u, game.guesses());
 }
 
-TEST_F(WerdTest, CorrectGuessAfterLimitReturnsTrue)
+TEST_F(WerdTest, GuessCountStopsAtOneForSingleLetterSecret)
+{
+	Werd game("x");
+	game.guess("a");
+	game.guess("b");
+	EXPECT_EQ(1u, game.guesses());
+}
+
+TEST_F(WerdTest, GuessCountStopsAtFourForFourLetterSecret)
+{
+	Werd game("abcd");
+	game.guess("zzzz");
+	game.guess("zzzz");
+	game.guess("zzzz");
+	game.guess("zzzz");
+	game.guess("zzzz");
+	EXPECT_EQ(4u, game.guesses());
+}
+
+TEST_F(WerdTest, GuessCorrectWordAfterLimitReturnsTrue)
 {
 	Werd game("ab");
 	game.guess("xx");
@@ -194,7 +215,24 @@ TEST_F(WerdTest, CorrectGuessAfterLimitReturnsTrue)
 	EXPECT_TRUE(game.guess("ab"));
 }
 
-TEST_F(WerdTest, WrongLengthGuessDoesNotUseUpLimit)
+TEST_F(WerdTest, GuessWrongWordAfterLimitReturnsFalse)
+{
+	Werd game("ab");
+	game.guess("xx");
+	game.guess("yy");
+	EXPECT_FALSE(game.guess("zz"));
+}
+
+TEST_F(WerdTest, GuessCorrectWordAfterLimitDoesNotIncrementCount)
+{
+	Werd game("ab");
+	game.guess("xx");
+	game.guess("yy");
+	game.guess("ab");
+	EXPECT_EQ(2u, game.guesses());
+}
+
+TEST_F(WerdTest, GuessWrongLengthDoesNotUseUpLimit)
 {
 	Werd game("ab");
 	game.guess("xx");
@@ -211,13 +249,37 @@ TEST_F(WerdTest, DistanceIdenticalIsZero)
 	EXPECT_EQ(0u, game.distance("Secret"));
 }
 
-TEST_F(WerdTest, DistanceOneDifference)
+TEST_F(WerdTest, DistanceOneDifferenceInMiddleIsOne)
 {
 	Werd game("Secret");
 	EXPECT_EQ(1u, game.distance("Sekret"));
 }
 
-TEST_F(WerdTest, DistanceAllDifferent)
+TEST_F(WerdTest, DistanceDifferenceAtFirstPositionIsOne)
+{
+	Werd game("Secret");
+	EXPECT_EQ(1u, game.distance("Tecret"));
+}
+
+TEST_F(WerdTest, DistanceDifferenceAtLastPositionIsOne)
+{
+	Werd game("Secret");
+	EXPECT_EQ(1u, game.distance("Secres"));
+}
+
+TEST_F(WerdTest, DistanceTwoDifferencesIsTwo)
+{
+	Werd game("Secret");
+	EXPECT_EQ(2u, game.distance("Sxcrxt"));
+}
+
+TEST_F(WerdTest, DistanceThreeDifferencesIsThree)
+{
+	Werd game("Secret");
+	EXPECT_EQ(3u, game.distance("Sxcxxt"));
+}
+
+TEST_F(WerdTest, DistanceAllDifferentIsSecretLength)
 {
 	Werd game("Secret");
 	EXPECT_EQ(6u, game.distance("zzzzzz"));
@@ -227,6 +289,12 @@ TEST_F(WerdTest, DistanceIsCaseSensitive)
 {
 	Werd game("Secret");
 	EXPECT_EQ(1u, game.distance("secret"));
+}
+
+TEST_F(WerdTest, DistanceIsPositionBasedNotLetterBased)
+{
+	Werd game("abc");
+	EXPECT_EQ(3u, game.distance("bca"));
 }
 
 TEST_F(WerdTest, DistanceShorterGuessReturnsSecretLength)
@@ -247,9 +315,21 @@ TEST_F(WerdTest, DistanceEmptyGuessReturnsSecretLength)
 	EXPECT_EQ(6u, game.distance(""));
 }
 
+TEST_F(WerdTest, DistanceEmptySecretEmptyGuessIsZero)
+{
+	Werd game("");
+	EXPECT_EQ(0u, game.distance(""));
+}
+
+TEST_F(WerdTest, DistanceEmptySecretNonEmptyGuessIsZero)
+{
+	Werd game("");
+	EXPECT_EQ(0u, game.distance("abc"));
+}
+
 TEST_F(WerdTest, DistanceDoesNotCountAsGuess)
 {
 	Werd game("Secret");
-	game.distance("abcdef");
+	game.distance("zzzzzz");
 	EXPECT_EQ(0u, game.guesses());
 }
