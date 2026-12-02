@@ -202,3 +202,54 @@ TEST_F(WerdTest, WrongLengthGuessDoesNotUseUpLimit)
 	game.guess("yy");
 	EXPECT_EQ(2u, game.guesses());
 }
+
+// distance
+
+TEST_F(WerdTest, DistanceIdenticalIsZero)
+{
+	Werd game("Secret");
+	EXPECT_EQ(0u, game.distance("Secret"));
+}
+
+TEST_F(WerdTest, DistanceOneDifference)
+{
+	Werd game("Secret");
+	EXPECT_EQ(1u, game.distance("Sekret"));
+}
+
+TEST_F(WerdTest, DistanceAllDifferent)
+{
+	Werd game("Secret");
+	EXPECT_EQ(6u, game.distance("zzzzzz"));
+}
+
+TEST_F(WerdTest, DistanceIsCaseSensitive)
+{
+	Werd game("Secret");
+	EXPECT_EQ(1u, game.distance("secret"));
+}
+
+TEST_F(WerdTest, DistanceShorterGuessReturnsSecretLength)
+{
+	Werd game("Secret");
+	EXPECT_EQ(6u, game.distance("Secre"));
+}
+
+TEST_F(WerdTest, DistanceLongerGuessReturnsSecretLength)
+{
+	Werd game("Secret");
+	EXPECT_EQ(6u, game.distance("Secrets"));
+}
+
+TEST_F(WerdTest, DistanceEmptyGuessReturnsSecretLength)
+{
+	Werd game("Secret");
+	EXPECT_EQ(6u, game.distance(""));
+}
+
+TEST_F(WerdTest, DistanceDoesNotCountAsGuess)
+{
+	Werd game("Secret");
+	game.distance("abcdef");
+	EXPECT_EQ(0u, game.guesses());
+}
